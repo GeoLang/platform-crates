@@ -1,0 +1,20 @@
+[package]
+name = "platform-webhook"
+description = "Shared webhook signature and outbound URL guard for GeoLang services"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+hex = "0.4"
+hmac = "0.13"
+# no TLS feature: rustls panics with two providers in one binary, so each service picks its own
+reqwest = { version = "0.12", default-features = false }
+sha2 = "0.11"
+tokio = { version = "1", features = ["net"] }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["io-util", "macros", "rt", "time"] }

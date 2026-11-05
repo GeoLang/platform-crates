@@ -1,0 +1,11 @@
+[workspace]
+members = ["crates/platform-auth", "crates/platform-webhook"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "AGPL-3.0-or-later"
+repository = "https://github.com/GeoLang/platform-crates"
+authors = ["GeoLang <tiletopia@proton.me>"]
+rust-version = "1.88"
