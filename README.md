@@ -42,4 +42,4 @@ Refused ranges: loopback, RFC 1918, link-local including the 169.254.169.254 met
 
 `PrivateHosts::AllowedForTestReceiver` turns the address check and the pin off. The enum has no default and no parser, so a binary only gets there by naming the variant in code. agora names it only in a test. ptolemy and tiletopia also pass it in a running service, when `PTOLEMY_WEBHOOK_ALLOW_PRIVATE_HOSTS=true` or `TILETOPIA_WEBHOOK_ALLOW_PRIVATE_HOSTS=true`, for a receiver on a local network. With either setting, any caller allowed to create a subscription can make the service post to loopback, private and metadata addresses.
 
-The crate turns on no reqwest TLS feature. A service enables its own, because rustls panics when a binary links two providers with no default.
+The crate turns on no reqwest TLS feature. A service depends on reqwest 0.13 with the `rustls` feature. On any other reqwest version the feature does not reach this crate, and every https webhook fails with `invalid URL, scheme is not http`. reqwest 0.13 reads the root certificates from the system, so a Debian image needs the `ca-certificates` package.

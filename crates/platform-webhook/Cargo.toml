@@ -11,8 +11,8 @@ rust-version.workspace = true
 [dependencies]
 hex = "0.4"
 hmac = "0.13"
-# no TLS feature: rustls panics with two providers in one binary, so each service picks its own
-reqwest = { version = "0.12", default-features = false }
+# cargo shares features only within one reqwest version, https fails when the service depends on another one
+reqwest = { version = "0.13", default-features = false }
 sha2 = "0.11"
 tokio = { version = "1", features = ["net"] }
 

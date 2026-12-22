@@ -3,6 +3,7 @@
 ## 2026-12-22
 
 - `platform-auth` moves to jsonwebtoken 12.
+- `platform-webhook` moves to reqwest 0.13. A service has to move to reqwest 0.13 with the `rustls` feature in the same update, or its https webhooks fail.
 
 ## 2026-11-05
 
