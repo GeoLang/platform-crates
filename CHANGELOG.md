@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-22
+
+- `platform-auth` moves to jsonwebtoken 12.
+
 ## 2026-11-05
 
 - `platform-auth` adds `check_signing_secret` and `WeakSecret`. A service calls it when it reads its secret at startup, so a secret that is empty, only whitespace or under 32 bytes stops the service with an error naming the environment variable, where before every token got 401.

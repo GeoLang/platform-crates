@@ -72,15 +72,12 @@ pub fn decode_token<C: DeserializeOwned>(token: &str, secret: &str) -> Result<C,
     if secret.trim().is_empty() {
         return Err(InvalidToken);
     }
+    let key = DecodingKey::from_secret(secret.as_bytes()).map_err(|_| InvalidToken)?;
     // Validation::default pins HS256 and requires exp
-    let claims = decode::<Value>(
-        token,
-        &DecodingKey::from_secret(secret.as_bytes()),
-        &Validation::default(),
-    )
-    .map_err(|_| InvalidToken)?
-    .claims;
-    // jsonwebtoken refuses a string or string array aud and lets any other aud through
+    let claims = decode::<Value>(token, &key, &Validation::default())
+        .map_err(|_| InvalidToken)?
+        .claims;
+    // jsonwebtoken lets a null aud through
     if claims.get("aud").is_some() {
         return Err(InvalidToken);
     }
@@ -239,10 +236,12 @@ mod tests {
     const WRITE_SCOPE: &str = "service:write";
 
     fn signed_with(secret: &str, claims: &Value) -> String {
+        // hmac pads keys with zeros, so a zero byte signs the same as the empty key jsonwebtoken refuses
+        let key = if secret.is_empty() { "\0" } else { secret };
         encode(
             &Header::default(),
             claims,
-            &EncodingKey::from_secret(secret.as_bytes()),
+            &EncodingKey::from_secret(key.as_bytes()).unwrap(),
         )
         .unwrap()
     }
@@ -424,7 +423,7 @@ mod tests {
         let token = encode(
             &Header::new(jsonwebtoken::Algorithm::HS512),
             &json!({"sub": "user-1", "exp": live_expiry(), "role": "admin"}),
-            &EncodingKey::from_secret(SECRET.as_bytes()),
+            &EncodingKey::from_secret(SECRET.as_bytes()).unwrap(),
         )
         .unwrap();
         assert_eq!(verify_token(&token, SECRET), Err(InvalidToken));
